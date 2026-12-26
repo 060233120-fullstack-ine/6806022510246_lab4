@@ -23,3 +23,39 @@ export async function getItems(): Promise<Equipment[]> {
 
   return res.json();
 }
+// ถ้า server ตอบ error ให้ throw ข้อความจาก server
+async function checkError(res: Response) {
+  if (!res.ok) {
+    const body = await res.json();
+    throw new Error(body.message);
+  }
+}
+
+export async function addRequest(name: string) {
+  const res = await fetch("/api/items", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+  await checkError(res);
+  return res.json();
+}
+
+export async function borrowRequest(id: number, userId: string) {
+  const res = await fetch(`/api/items/${id}/borrow`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ userId }),
+  });
+  await checkError(res);
+}
+
+export async function returnRequest(id: number) {
+  const res = await fetch(`/api/items/${id}/return`, { method: "POST" });
+  await checkError(res);
+}
+
+export async function removeRequest(id: number) {
+  const res = await fetch(`/api/items/${id}`, { method: "DELETE" });
+  await checkError(res);
+}
