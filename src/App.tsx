@@ -14,26 +14,19 @@
 //
 // CP3 ใส่ <AddForm /> เหนือบรรทัดสรุป แล้วเขียน mutation ใน AddForm.tsx และ EquipmentRow.tsx
 
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { getItems } from "./api";
-import {EquipmentList} from "./components/EquipmentList";
+import { EquipmentList } from "./components/EquipmentList";
 import { listAvailable } from "./domain/borrowRules";
-import type { Equipment } from "./types";
 
 export default function App() {
-  const [items, setItems] = useState<Equipment[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const { data: items, isPending, error } = useQuery({
+    queryKey: ["items"],
+    queryFn: getItems,
+  });
 
-  useEffect(() => {
-    getItems()
-      .then((data) => setItems(data))
-      .catch((err: Error) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, []);
-
-  if (loading) return <p>กำลังโหลด...</p>;
-  if (error) return <p role="alert">{error}</p>;
+  if (isPending) return <p>กำลังโหลด...</p>;
+  if (error) return <p role="alert">{error.message}</p>;
 
   return (
     <main>
